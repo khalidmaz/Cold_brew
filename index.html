@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26422A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كولد برو">
+<title>حاسبة الكولد برو</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#26422A; --card:#42302D; --card2:#523C38; --line:#5E4742;
+  --cream:#EFE3C4; --muted:#CDBF9F; --accent:#EA662C; --accent2:#C8501D;
+  --ok:#8FBF7A; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--cream);
+  font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+.wrap{max-width:560px;margin:0 auto}
+header{text-align:center;margin:6px 0 18px}
+header .logo{width:min(70%,300px);height:auto;display:block;margin:0 auto 4px}
+header h1{margin:6px 0 2px;font-size:1.3rem}
+header p{margin:0;color:var(--muted);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:1rem;color:var(--accent);display:flex;gap:8px;align-items:center}
+.step{background:var(--accent);color:var(--cream);width:24px;height:24px;border-radius:50%;
+  display:inline-grid;place-items:center;font-size:.8rem;font-weight:700}
+.ratios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--cream);border-radius:12px;
+  padding:12px 6px;font-size:1.05rem;font-weight:600;cursor:pointer;font-family:inherit;direction:ltr}
+.btn.on{background:var(--accent);color:var(--cream);border-color:var(--accent)}
+.custom{display:flex;align-items:center;gap:8px;margin-top:10px;direction:ltr;justify-content:flex-end}
+.custom span{font-size:1.2rem;font-weight:700}
+input[type=number]{background:var(--card2);border:1px solid var(--line);color:var(--cream);
+  border-radius:12px;padding:12px;font-size:1.15rem;font-family:inherit;width:100%;text-align:center}
+input[type=number]:focus{outline:2px solid var(--accent);border-color:transparent}
+.custom input{width:110px}
+.custom input.on{border-color:var(--accent);outline:2px solid var(--accent)}
+.lbl{color:var(--muted);font-size:.85rem;margin:0 2px 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{direction:rtl;border:0;background:transparent;padding:11px;font-size:1rem}
+.seg button.on{background:var(--accent);color:var(--cream)}
+.field{position:relative}
+.unit{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res{background:var(--card2);border-radius:14px;padding:12px 6px;text-align:center}
+.res b{display:block;font-size:1.45rem;color:var(--accent);direction:ltr}
+.res small{color:var(--muted);font-size:.8rem}
+.note{color:var(--muted);font-size:.85rem;margin:10px 2px 0;line-height:1.6}
+.progress{height:10px;background:var(--card2);border-radius:10px;overflow:hidden;margin:4px 0 12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s}
+.checks{display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;cursor:pointer;user-select:none;transition:.2s}
+.chk .box{width:28px;height:28px;border-radius:9px;border:2px solid var(--accent);flex:none;
+  display:grid;place-items:center;font-size:1.1rem;color:var(--bg)}
+.chk .t{flex:1;font-size:1.05rem}
+.chk .g{color:var(--muted);direction:ltr}
+.chk.done{opacity:.55}
+.chk.done .box{background:var(--ok);border-color:var(--ok)}
+.chk.done .box::after{content:"✓"}
+.chk.done .t{text-decoration:line-through}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px;
+  font-family:inherit;font-size:.85rem;cursor:pointer}
+.finish{display:none;text-align:center;color:var(--ok);font-weight:700;margin-top:12px}
+.finish.show{display:block}
+.empty{color:var(--muted);text-align:center;padding:10px}
+@media (min-width:700px){.wrap{max-width:620px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="Cold Brew" class="logo">
+    <h1>حاسبة الكولد برو</h1>
+    <p>نسبة · كمية · طحنات</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="step">١</span> نسبة القهوة إلى الماء</h2>
+    <div class="ratios" id="ratios">
+      <button class="btn" data-r="4">1:4</button>
+      <button class="btn" data-r="6">1:6</button>
+      <button class="btn" data-r="8">1:8</button>
+      <button class="btn" data-r="10">1:10</button>
+    </div>
+    <div class="custom">
+      <span>1 :</span>
+      <input type="number" id="customR" inputmode="decimal" min="1" step="0.5" placeholder="مثلاً 12">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">٢</span> وش تبي تدخل؟</h2>
+    <div class="seg" id="mode">
+      <button class="btn" data-m="water">كمية الماء</button>
+      <button class="btn" data-m="coffee">كمية القهوة</button>
+    </div>
+    <div class="lbl" id="amtLbl">كمية الماء</div>
+    <div class="field">
+      <input type="number" id="amount" inputmode="decimal" min="0" placeholder="0">
+      <span class="unit" id="amtUnit">مل</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">٣</span> سعة الطحنة الوحدة</h2>
+    <div class="field">
+      <input type="number" id="cap" inputmode="decimal" min="1" placeholder="مثلاً 30">
+      <span class="unit">جم</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>النتيجة</h2>
+    <div class="results">
+      <div class="res"><b id="rWater">—</b><small>ماء (مل)</small></div>
+      <div class="res"><b id="rCoffee">—</b><small>قهوة (جم)</small></div>
+      <div class="res"><b id="rGrinds">—</b><small>طحنات</small></div>
+    </div>
+    <p class="note" id="rNote"></p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2 style="margin:0">قائمة الطحن</h2>
+      <button class="reset" id="resetBtn">تصفير الصحّات</button>
+    </div>
+    <div class="note" id="pText" style="margin:6px 2px 6px"></div>
+    <div class="progress"><i id="pBar"></i></div>
+    <div class="checks" id="checks"><div class="empty">أدخل الكمية وسعة الطحنة</div></div>
+    <div class="finish" id="finish">☕ خلصت الطحن كله — بالعافية!</div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'coldbrew_v1';
+const ar = n => n.toLocaleString('ar-EG');
+const fmt = (n, d=1) => { const v = Math.round(n * 10**d) / 10**d; return String(v); };
+
+let S = { ratio: 8, custom: '', mode: 'water', amount: '', cap: '', checked: [], sig: '' };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+
+function ratio(){
+  const c = parseFloat(S.custom);
+  return (S.custom !== '' && c > 0) ? c : S.ratio;
+}
+
+function render(){
+  // أزرار النسبة
+  const usingCustom = S.custom !== '' && parseFloat(S.custom) > 0;
+  document.querySelectorAll('#ratios .btn').forEach(b =>
+    b.classList.toggle('on', !usingCustom && +b.dataset.r === S.ratio));
+  $('customR').classList.toggle('on', usingCustom);
+  // وضع الإدخال
+  document.querySelectorAll('#mode .btn').forEach(b => b.classList.toggle('on', b.dataset.m === S.mode));
+  $('amtLbl').textContent = S.mode === 'water' ? 'كمية الماء' : 'كمية القهوة';
+  $('amtUnit').textContent = S.mode === 'water' ? 'مل' : 'جم';
+
+  const r = ratio(), amt = parseFloat(S.amount), cap = parseFloat(S.cap);
+  let water = NaN, coffee = NaN;
+  if (amt > 0) {
+    if (S.mode === 'water') { water = amt; coffee = amt / r; }
+    else { coffee = amt; water = amt * r; }
+  }
+  $('rWater').textContent  = water > 0 ? fmt(water, 0) : '—';
+  $('rCoffee').textContent = coffee > 0 ? fmt(coffee, 1) : '—';
+
+  let grinds = 0, per = 0;
+  if (coffee > 0 && cap > 0) { grinds = Math.ceil(coffee / cap - 1e-9); per = coffee / grinds; }
+  $('rGrinds').textContent = grinds ? grinds : '—';
+
+  $('rNote').textContent = grinds
+    ? `النسبة 1:${fmt(r,1)} — كل طحنة ${fmt(per,1)} جم (مقسّمة بالتساوي حتى يكون الطحن متجانس)`
+    : '';
+
+  // قائمة الطحنات: تتصفّر تلقائياً إذا تغيّر العدد أو الوزن
+  const sig = grinds + '|' + fmt(per,1);
+  if (sig !== S.sig) { S.sig = sig; S.checked = []; }
+  const box = $('checks');
+  box.innerHTML = '';
+  if (!grinds) {
+    box.innerHTML = '<div class="empty">أدخل الكمية وسعة الطحنة</div>';
+  } else {
+    for (let i = 0; i < grinds; i++) {
+      const done = S.checked.includes(i);
+      const el = document.createElement('div');
+      el.className = 'chk' + (done ? ' done' : '');
+      el.innerHTML = `<span class="box"></span><span class="t">الطحنة ${ar(i+1)}</span><span class="g">${fmt(per,1)} g</span>`;
+      el.onclick = () => {
+        S.checked = done ? S.checked.filter(x => x !== i) : [...S.checked, i];
+        if (navigator.vibrate) navigator.vibrate(15);
+        save(); render();
+      };
+      box.appendChild(el);
+    }
+  }
+  const n = S.checked.length;
+  $('pText').textContent = grinds ? `خلصت ${ar(n)} من ${ar(grinds)}` : '';
+  $('pBar').style.width = grinds ? (n / grinds * 100) + '%' : '0';
+  $('finish').classList.toggle('show', grinds > 0 && n === grinds);
+  save();
+}
+
+// الأحداث
+document.querySelectorAll('#ratios .btn').forEach(b => b.onclick = () => {
+  S.ratio = +b.dataset.r; S.custom = ''; $('customR').value = ''; render();
+});
+$('customR').oninput = e => { S.custom = e.target.value; render(); };
+document.querySelectorAll('#mode .btn').forEach(b => b.onclick = () => {
+  if (S.mode === b.dataset.m) return;
+  // تحويل القيمة الحالية حتى ما تضيع
+  const r = ratio(), a = parseFloat(S.amount);
+  if (a > 0) S.amount = S.mode === 'water' ? fmt(a / r, 1) : fmt(a * r, 0);
+  S.mode = b.dataset.m; $('amount').value = S.amount; render();
+});
+$('amount').oninput = e => { S.amount = e.target.value; render(); };
+$('cap').oninput = e => { S.cap = e.target.value; render(); };
+$('resetBtn').onclick = () => { S.checked = []; render(); };
+
+// تعبئة الحقول من آخر استخدام
+$('customR').value = S.custom; $('amount').value = S.amount; $('cap').value = S.cap;
+render();
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
